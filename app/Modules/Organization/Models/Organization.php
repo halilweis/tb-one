@@ -5,6 +5,8 @@ namespace App\Modules\Organization\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Organization extends Model
 {
@@ -49,4 +51,31 @@ class Organization extends Model
     {
         return $this->hasMany(StockLocation::class);
     }
+
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(OrganizationMembership::class);
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'organization_memberships'
+        )->withPivot([
+            'is_active',
+            'joined_at',
+            'ended_at',
+            'assigned_by',
+        ])->withTimestamps();
+    }
+
+    public function activeUsers(): BelongsToMany
+    {
+        return $this->users()
+            ->wherePivot('is_active', true)
+            ->wherePivotNull('ended_at');
+    }
+
 }

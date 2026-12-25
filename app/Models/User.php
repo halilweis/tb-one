@@ -2,43 +2,33 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
+use App\Modules\Organization\Models\Organization;
+use App\Modules\Organization\Models\OrganizationMembership;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    protected $guard_name = 'web';
+
     protected $fillable = [
         'name',
         'email',
         'password',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -46,4 +36,38 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+
+public function organizationMemberships(): HasMany
+{
+    return $this->hasMany(OrganizationMembership::class);
+}
+
+public function organizations(): BelongsToMany
+{
+    return $this->belongsToMany(
+        Organization::class,
+        'organization_memberships'
+    )->withPivot([
+        'is_active',
+        'joined_at',
+        'ended_at',
+        'assigned_by',
+    ])->withTimestamps();
+}
+
+    public function activeOrganizations(): BelongsToMany
+    {
+        return $this->organizations()
+            ->wherePivot('is_active', true)
+            ->wherePivotNull('ended_at');
+    }
+
+    public function belongsToOrganization(int $organizationId): bool
+    {
+        return $this->activeOrganizations()
+            ->where('organizations.id', $organizationId)
+            ->exists();
+    }
+
 }
