@@ -147,7 +147,7 @@
 
                 <button
                     type="submit"
-                    class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm"
+                    class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none transition"
                 >
                     Switch
                 </button>
