@@ -97,4 +97,65 @@
             </div>
         </div>
     </div>
+
+@auth
+    @php
+        $organizationContext = app(
+            \App\Modules\Organization\Services\OrganizationContext::class
+        );
+
+        $availableOrganizations = app(
+            \App\Modules\Organization\Services\OrganizationAccessService::class
+        )->accessibleOrganizations(auth()->user());
+    @endphp
+
+    @if ($availableOrganizations->isNotEmpty())
+        <div class="max-w-7xl mx-auto px-4 py-3">
+
+            <form
+                method="POST"
+                action="{{ route('organization-context.switch') }}"
+                class="flex items-center gap-3"
+            >
+                @csrf
+
+                <label
+                    for="organization_id"
+                    class="text-sm font-medium text-gray-700"
+                >
+                    Active organization
+                </label>
+
+                <select
+                    id="organization_id"
+                    name="organization_id"
+                    class="rounded-md border-gray-300 text-sm"
+                    required
+                >
+                    @foreach ($availableOrganizations as $organization)
+                        <option
+                            value="{{ $organization->id }}"
+                            @selected(
+                                $organizationContext->id()
+                                === $organization->id
+                            )
+                        >
+                            {{ $organization->name }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <button
+                    type="submit"
+                    class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm"
+                >
+                    Switch
+                </button>
+
+            </form>
+
+        </div>
+    @endif
+@endauth
+
 </nav>

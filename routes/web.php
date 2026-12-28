@@ -2,40 +2,37 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\OrganizationContextController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
+
 Route::get('/dashboard', function () {
     return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware([
+    'auth',
+    'verified',
+    'organization.context',
+])->name('dashboard');
 
 
-    // if (app()->environment('local')) {
-    //     Route::get('/organization-context-test', function () {
-    //         $context = app(
-    //             \App\Modules\Organization\Services\OrganizationContext::class
-    //         );
 
-    //         return response()->json([
-    //             'user' => auth()->user()->name,
+Route::middleware('auth')->group(function () {
 
-    //             'organization_id' => $context->id(),
+    Route::get(
+        '/organization-context',
+        [OrganizationContextController::class, 'index']
+    )->middleware('organization.context')
+        ->name('organization-context.index');
 
-    //             'organization' => $context->get()?->name,
+    Route::post(
+        '/organization-context/switch',
+        [OrganizationContextController::class, 'switch']
+    )->name('organization-context.switch');
 
-    //             'roles' => auth()->user()->getRoleNames(),
-
-    //             'permissions_count' => auth()->user()
-    //                 ->getAllPermissions()
-    //                 ->count(),
-    //         ]);
-    //     })->middleware([
-    //         'auth',
-    //         'organization.context',
-    //     ]);
-    // }
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
